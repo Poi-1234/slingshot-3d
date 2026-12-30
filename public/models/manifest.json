@@ -1,0 +1,15 @@
+{
+  "models": [
+    "slingshot_fork",
+    "bird_red",
+    "bird_yellow",
+    "bird_blue",
+    "bird_black",
+    "bird_white",
+    "bird_purple",
+    "pig_grunt",
+    "pig_helmet",
+    "pig_king",
+    "prop_boulder"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "clips": [
+    "flight_wind_loop",
+    "island_ambience_loop",
+    "sling_release",
+    "bird_launch_1",
+    "wood_hit",
+    "wood_break",
+    "glass_hit",
+    "glass_shatter",
+    "stone_hit",
+    "stone_break",
+    "tnt_explode",
+    "power_bomb",
+    "pig_oink",
+    "pig_hit",
+    "pig_pop",
+    "power_sonic",
+    "power_dash",
+    "power_split",
+    "power_egg",
+    "power_vortex",
+    "spring_boing",
+    "level_win"
+  ]
+}

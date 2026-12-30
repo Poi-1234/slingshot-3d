@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Slingshot 3D — 8-Level Campaign</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Top-Left HUD: Level, Score, Pigs & Bird Queue -->
+      <div id="hud-top-left" class="hud-panel">
+        <div class="level-header">
+          <span id="level-badge" class="level-badge">LEVEL 1</span>
+          <span id="level-name" class="level-title">Meadow Outpost</span>
+        </div>
+        <div class="stats-row">
+          <div class="stat-chip">
+            <span class="stat-label">SCORE</span>
+            <span id="score-value" class="stat-value">0</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-label">PIGS</span>
+            <span id="pigs-value" class="stat-value">0 / 0</span>
+          </div>
+        </div>
+        <div class="queue-section">
+          <span class="stat-label">BIRDS</span>
+          <div id="bird-queue" class="bird-queue"></div>
+          <div id="bird-power-tip" class="bird-power-tip">Striker · LMB/Space: 360° Sonic Push</div>
+        </div>
+      </div>
+
+      <!-- Top-Right HUD: 2D Tactical Radar Minimap -->
+      <div id="radar-container" class="hud-panel">
+        <div class="radar-header">
+          <span>TACTICAL RADAR</span>
+          <span class="radar-tag">TOP VIEW</span>
+        </div>
+        <canvas id="radar-canvas" width="210" height="210"></canvas>
+        <div class="radar-legend">
+          <span><i class="dot pig"></i>Pig</span>
+          <span><i class="dot tnt"></i>TNT</span>
+          <span><i class="dot aim"></i>Aim</span>
+        </div>
+      </div>
+
+      <!-- Bottom-Center: Power Gauge (visible while aiming) -->
+      <div id="power-hud" class="hud-panel hidden">
+        <div class="power-top">
+          <span>PULL TENSION</span>
+          <span id="power-percent">55%</span>
+        </div>
+        <div class="power-track">
+          <div id="power-fill" class="power-fill"></div>
+        </div>
+        <div class="power-angles">
+          <span id="angle-yaw">YAW 0°</span>
+          <span id="angle-pitch">PITCH 22°</span>
+          <span id="target-hint" class="target-hint">SCROLL: POWER</span>
+        </div>
+      </div>
+
+      <div id="status-banner" class="status-banner hidden"></div>
+
+      <!-- Bottom-Left: Compact Controls -->
+      <div id="controls-help" class="hud-panel">
+        <div class="control-row"><kbd>Hold RMB</kbd> Aim (Inverted)</div>
+        <div class="control-row"><kbd>Scroll</kbd> / <kbd>W·S</kbd> Pull Power</div>
+        <div class="control-row"><kbd>Release RMB</kbd> Launch</div>
+        <div class="control-row"><kbd>LMB</kbd> / <kbd>Space</kbd> Power-Up / Skip</div>
+        <div class="control-row"><kbd>Idle LMB Drag</kbd> Scout Fort</div>
+        <div class="control-row"><kbd>R</kbd> Restart &nbsp; <kbd>M</kbd> Mute &nbsp; <kbd>Esc</kbd> Cancel</div>
+      </div>
+
+      <!-- Bottom-Right: Quick Action Buttons -->
+      <div id="quick-actions">
+        <button id="btn-audio" class="action-btn audio-unlock-pulse" title="Enable / Mute Sound (M)">🔇 Enable Sound</button>
+        <button id="btn-endless" class="action-btn endless-btn" title="Endless Procedural 3D Fortresses">♾ Endless</button>
+        <button id="btn-builder" class="action-btn" title="3D Fortress Level Builder">🛠 Builder</button>
+        <button id="btn-levels" class="action-btn" title="Select Level">🗺 Levels</button>
+        <button id="btn-restart" class="action-btn" title="Restart Level (R)">↺ Restart</button>
+        <button id="btn-settings" class="action-btn" title="Settings">⚙ Settings</button>
+      </div>
+
+      <!-- 3D Level Builder Toolbar Dock -->
+      <div id="builder-dock" class="hud-panel hidden">
+        <div class="builder-top-row">
+          <div class="builder-title-wrap">
+            <span class="level-badge">3D BUILDER</span>
+            <span id="builder-count" class="builder-count">0 pieces · 0 pigs</span>
+            <span class="builder-hint">LMB: Place · RMB piece: Delete · RMB Drag: Orbit · Q/E: Rotate</span>
+          </div>
+          <div class="builder-biomes">
+            <button class="builder-biome-btn selected" data-biome="meadow">Meadow</button>
+            <button class="builder-biome-btn" data-biome="desert">Desert</button>
+            <button class="builder-biome-btn" data-biome="frost">Frost</button>
+            <button class="builder-biome-btn" data-biome="volcano">Volcano</button>
+          </div>
+        </div>
+        <div id="builder-palette" class="builder-palette"></div>
+        <div class="builder-actions">
+          <button id="btn-builder-rotate" class="secondary-btn">↻ Rotate 90° (E)</button>
+          <button id="btn-builder-clear" class="secondary-btn">🗑 Clear</button>
+          <button id="btn-builder-copy" class="secondary-btn">📋 Save &amp; Copy JSON</button>
+          <button id="btn-builder-exit" class="secondary-btn">✖ Exit</button>
+          <button id="btn-builder-play" class="primary-btn">▶ Play Test!</button>
+        </div>
+      </div>
+
+      <!-- Level Select Modal -->
+      <div id="levels-modal" class="modal-overlay hidden">
+        <div class="modal-card levels-card">
+          <div class="levels-modal-top">
+            <h2>Campaign &amp; Modes</h2>
+            <span id="total-stars-badge" class="stars-pill">★ 0 / 24</span>
+          </div>
+          <div class="special-modes-row">
+            <button id="btn-modal-endless" class="mode-banner-btn endless">
+              <span class="mode-banner-title">♾ Endless 3D Siege</span>
+              <span id="endless-best-label" class="mode-banner-sub">Best Wave: 0 · Procedural Forts</span>
+            </button>
+            <button id="btn-modal-builder" class="mode-banner-btn builder">
+              <span class="mode-banner-title">🛠 3D Level Builder</span>
+              <span class="mode-banner-sub">Build, Play Test &amp; Share Custom Forts</span>
+            </button>
+          </div>
+          <div id="level-grid" class="level-grid"></div>
+          <div class="modal-actions">
+            <button id="btn-close-levels" class="secondary-btn">Close</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Drawer -->
+      <div id="settings-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+          <h2>Settings</h2>
+          <label class="setting-row">
+            <span>Invert Slingshot X (Right → Left)</span>
+            <input id="opt-invert-x" type="checkbox" checked />
+          </label>
+          <label class="setting-row">
+            <span>Invert Slingshot Y (Down → Up)</span>
+            <input id="opt-invert-y" type="checkbox" checked />
+          </label>
+          <label class="setting-row">
+            <span>Full Trajectory Arc (Casual)</span>
+            <input id="opt-full-arc" type="checkbox" />
+          </label>
+          <label class="setting-row">
+            <span>Aim Sensitivity</span>
+            <input id="opt-sensitivity" type="range" min="0.4" max="2.0" step="0.1" value="1.0" />
+          </label>
+          <label class="setting-row">
+            <span>Master Volume</span>
+            <input id="opt-volume" type="range" min="0" max="1" step="0.05" value="0.7" />
+          </label>
+          <div class="modal-actions">
+            <button id="btn-close-settings" class="primary-btn">Done</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- End-of-Level Result Modal -->
+      <div id="result-modal" class="modal-overlay hidden">
+        <div class="modal-card result-card">
+          <div id="result-badge" class="result-badge">VICTORY!</div>
+          <h2 id="result-title">Meadow Outpost Cleared</h2>
+          <div id="result-stars" class="result-stars">★★★</div>
+          <div id="result-score" class="result-score">0 pts</div>
+          <div id="result-breakdown" class="result-breakdown"></div>
+          <div class="modal-actions result-actions">
+            <button id="btn-result-levels" class="secondary-btn">Levels</button>
+            <button id="btn-result-replay" class="secondary-btn">Replay (R)</button>
+            <button id="btn-result-next" class="primary-btn">Next Level →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating Score Popups Layer -->
+      <div id="popup-layer"></div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
